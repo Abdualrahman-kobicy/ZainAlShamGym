@@ -3,7 +3,7 @@
 ; (next to ZainAlShamGym.sln), run `dotnet publish` into `publish_output`, then compile with ISCC.exe.
 
 #define MyAppName "ZainAlSham"
-#define MyAppVersion "1.0.0"
+#define MyAppVersion "1.1.0"
 #define MyAppPublisher "ZainAlSham Gym"
 #define MyAppExeName "ZainAlShamGym.exe"
 
