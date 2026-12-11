@@ -1,0 +1,302 @@
+<UserControl x:Class="ZainAlShamGym.Views.SettingsBackupView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             FlowDirection="RightToLeft">
+
+    <Grid Margin="6">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.1*" />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition Width="1*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- ==============================================================
+                 LEFT COLUMN: SUBSCRIPTION PLANS MANAGEMENT
+                 ============================================================== -->
+            <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}" Padding="20">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="14" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="14" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0"
+                               Text="إدارة باقات الاشتراك والأسعار"
+                               FontSize="19"
+                               FontWeight="Bold"
+                               Foreground="{StaticResource AccentAmberBrush}" />
+
+                    <!-- Plan Add/Edit Form -->
+                    <Border Grid.Row="2"
+                            Background="#0F172A"
+                            BorderBrush="{StaticResource BorderSubtleBrush}"
+                            BorderThickness="1"
+                            CornerRadius="12"
+                            Padding="16">
+                        <StackPanel>
+                            <TextBlock Text="{Binding PlanFormTitle}" FontSize="14.5" FontWeight="Bold" Margin="0,0,0,10" />
+
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="2*" />
+                                    <ColumnDefinition Width="10" />
+                                    <ColumnDefinition Width="1*" />
+                                    <ColumnDefinition Width="10" />
+                                    <ColumnDefinition Width="1*" />
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="اسم الباقة" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                    <TextBox Text="{Binding PlanName, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource DarkTextBoxStyle}" Height="38" />
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="المدة (أيام)" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                    <TextBox Text="{Binding PlanDurationDaysText, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource DarkTextBoxStyle}" FlowDirection="LeftToRight" Height="38" />
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="4">
+                                    <TextBlock Text="السعر الافتراضي" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                    <TextBox Text="{Binding PlanDefaultPriceText, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource DarkTextBoxStyle}" FlowDirection="LeftToRight" Height="38" />
+                                </StackPanel>
+                            </Grid>
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <CheckBox Grid.Column="0"
+                                          Content="الباقة مفعلة وتظهر في شاشة التسجيل"
+                                          IsChecked="{Binding PlanIsActive}"
+                                          Style="{StaticResource DarkCheckBoxStyle}"
+                                          VerticalAlignment="Center" />
+
+                                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                    <Button Content="{Binding PlanSaveButtonText}"
+                                            Command="{Binding SavePlanCommand}"
+                                            Style="{StaticResource SuccessButtonStyle}"
+                                            Padding="16,8" />
+
+                                    <Button Content="جديد"
+                                            Command="{Binding ClearPlanFormCommand}"
+                                            Style="{StaticResource SecondaryButtonStyle}"
+                                            Visibility="{Binding IsEditingPlan, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                            Margin="8,0,0,0" />
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Plans DataGrid -->
+                    <DataGrid Grid.Row="4" ItemsSource="{Binding Plans}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="اسم الباقة" Binding="{Binding Name}" Width="1.4*" FontWeight="Bold" />
+                            <DataGridTextColumn Header="الأيام" Binding="{Binding DurationDays}" Width="70" />
+                            <DataGridTextColumn Header="السعر" Binding="{Binding DefaultPrice, StringFormat='{}{0:N0}'}" Width="90" />
+                            <DataGridTemplateColumn Header="الحالة" Width="85">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock FontWeight="Bold">
+                                            <TextBlock.Style>
+                                                <Style TargetType="{x:Type TextBlock}">
+                                                    <Setter Property="Text" Value="مفعلة" />
+                                                    <Setter Property="Foreground" Value="#4ADE80" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsActive}" Value="False">
+                                                            <Setter Property="Text" Value="معطلة" />
+                                                            <Setter Property="Foreground" Value="#F87171" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="إجراءات" Width="210">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Button Content="تعديل"
+                                                    Command="{Binding DataContext.EditPlanCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                    CommandParameter="{Binding}"
+                                                    Style="{StaticResource SecondaryButtonStyle}"
+                                                    Padding="10,4"
+                                                    FontSize="12"
+                                                    Margin="0,0,5,0" />
+                                            <Button Content="تبديل"
+                                                    Command="{Binding DataContext.TogglePlanActiveCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                    CommandParameter="{Binding}"
+                                                    Style="{StaticResource PrimaryButtonStyle}"
+                                                    Padding="10,4"
+                                                    FontSize="12"
+                                                    Margin="0,0,5,0" />
+                                            <Button Content="حذف"
+                                                    Command="{Binding DataContext.DeletePlanCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                    CommandParameter="{Binding}"
+                                                    Style="{StaticResource DangerButtonStyle}"
+                                                    Padding="10,4"
+                                                    FontSize="12" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </Border>
+
+            <!-- ==============================================================
+                 RIGHT COLUMN: HARDWARE / AUDIO + BACKUP & RESTORE
+                 ============================================================== -->
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="14" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!-- Audio Settings Card -->
+                <Border Grid.Row="0" Style="{StaticResource CardBorderStyle}" Padding="20">
+                    <StackPanel>
+                        <TextBlock Text="إعدادات الصوت والتنبيهات"
+                                   FontSize="18"
+                                   FontWeight="Bold"
+                                   Foreground="{StaticResource AccentAmberBrush}"
+                                   Margin="0,0,0,12" />
+
+                        <CheckBox Content="كتم أصوات التنبيه (الصوت الهادئ)"
+                                  IsChecked="{Binding IsMuted}"
+                                  Style="{StaticResource DarkCheckBoxStyle}"
+                                  Margin="0,0,0,12" />
+
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="اختبار صوت القبول"
+                                    Command="{Binding TestSuccessAudioCommand}"
+                                    Style="{StaticResource SuccessButtonStyle}"
+                                    Padding="14,7"
+                                    FontSize="13"
+                                    Margin="0,0,8,0" />
+                            <Button Content="اختبار صوت الرفض"
+                                    Command="{Binding TestErrorAudioCommand}"
+                                    Style="{StaticResource DangerButtonStyle}"
+                                    Padding="14,7"
+                                    FontSize="13" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Backup & Restore Card -->
+                <Border Grid.Row="2" Style="{StaticResource CardBorderStyle}" Padding="20">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="10" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="12" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <StackPanel Grid.Row="0">
+                            <TextBlock Text="النسخ الاحتياطي والاستعادة"
+                                       FontSize="18"
+                                       FontWeight="Bold"
+                                       Foreground="{StaticResource AccentAmberBrush}" />
+                            <TextBlock Text="{Binding BackupDirectoryPath, StringFormat='مجلد النسخ التلقائي (آخر 30 يوم): {0}'}"
+                                       FontSize="11.5"
+                                       Foreground="{StaticResource TextMutedBrush}"
+                                       TextTrimming="CharacterEllipsis"
+                                       ToolTip="{Binding BackupDirectoryPath}"
+                                       Margin="0,4,0,0" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="2" Orientation="Horizontal">
+                            <Button Content="نسخ احتياطي الآن"
+                                    Command="{Binding CreateManualBackupCommand}"
+                                    Style="{StaticResource PrimaryButtonStyle}"
+                                    Padding="16,9"
+                                    Margin="0,0,8,0" />
+                            <Button Content="تصدير نسخة..."
+                                    Command="{Binding ExportBackupAsCommand}"
+                                    Style="{StaticResource SecondaryButtonStyle}"
+                                    Padding="14,9"
+                                    Margin="0,0,8,0" />
+                            <Button Content="استعادة من ملف..."
+                                    Command="{Binding RestoreFromExternalFileCommand}"
+                                    Style="{StaticResource SecondaryButtonStyle}"
+                                    Padding="14,9" />
+                        </StackPanel>
+
+                        <DataGrid Grid.Row="4" ItemsSource="{Binding Backups}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="اسم النسخة" Binding="{Binding FileName}" Width="1.5*" />
+                                <DataGridTextColumn Header="التاريخ" Binding="{Binding CreatedAtFormatted}" Width="135" />
+                                <DataGridTextColumn Header="الحجم" Binding="{Binding SizeFormatted}" Width="75" />
+                                <DataGridTemplateColumn Header="استعادة" Width="115">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Button Content="استعادة النسخة"
+                                                    Command="{Binding DataContext.RestoreBackupCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                    CommandParameter="{Binding}"
+                                                    Style="{StaticResource DangerButtonStyle}"
+                                                    Padding="10,4"
+                                                    FontSize="12" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+
+        <!-- STATUS FEEDBACK BANNER + SUBTLE DESIGNER FOOTER -->
+        <Grid Grid.Row="1" Margin="0,10,0,2">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Border Grid.Row="0"
+                    Margin="0,2,0,8"
+                    Padding="16,10"
+                    CornerRadius="10"
+                    Visibility="{Binding IsStatusVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <Border.Style>
+                    <Style TargetType="{x:Type Border}">
+                        <Setter Property="Background" Value="#14532D" />
+                        <Setter Property="BorderBrush" Value="#22C55E" />
+                        <Setter Property="BorderThickness" Value="1" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsStatusError}" Value="True">
+                                <Setter Property="Background" Value="#7F1D1D" />
+                                <Setter Property="BorderBrush" Value="#EF4444" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <TextBlock Text="{Binding StatusMessage}" Foreground="White" FontSize="14" FontWeight="Bold" />
+            </Border>
+
+            <TextBlock Grid.Row="1"
+                       Text="مصمم التطبيق : م.عبدالرحمن عدنان كبيسي"
+                       FontSize="11.5"
+                       Foreground="{StaticResource TextMutedBrush}"
+                       Opacity="0.65"
+                       HorizontalAlignment="Right"
+                       Margin="4,2,4,0" />
+        </Grid>
+    </Grid>
+</UserControl>

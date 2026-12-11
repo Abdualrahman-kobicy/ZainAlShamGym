@@ -1,0 +1,26 @@
+# .NET / Visual Studio / Rider build artifacts
+bin/
+obj/
+Publish/
+publish/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+.idea/
+*.DotSettings.user
+
+# Logs, local databases, and backups
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+Backups/
+*.log
+
+# OS files
+Thumbs.db
+.DS_Store
+Desktop.ini
